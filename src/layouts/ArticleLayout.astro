@@ -42,6 +42,7 @@ const jsonLd: Record<string, unknown>[] = [
     dateModified: (updatedDate ?? pubDate).toISOString(),
     inLanguage: 'ja',
     mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+    image: new URL(article.data.image ?? '/ogp.png', siteUrl).href,
     author: author
       ? { '@type': 'Person', name: author }
       : { '@type': 'Organization', name: 'ちいかわ発売日カレンダー編集部', url: homeUrl },
@@ -88,7 +89,7 @@ if (howtoSteps.length > 0) {
 }
 ---
 
-<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} jsonLd={jsonLd} image={article.data.image ?? '/ogp.png'} ogType="article">
   <article>
     <nav class="breadcrumb" aria-label="パンくず">
       <a href="/">トップ</a> ＞ <a href="/articles/">記事一覧</a> ＞ <span>{pillar}</span>
@@ -106,6 +107,14 @@ if (howtoSteps.length > 0) {
         この記事には広告（アフィリエイトリンク）が含まれる場合があります。価格・日付・条件は確認日時点の公式情報です。本サイトは非公式ファンサイトです。
       </p>
     </div>
+
+    {
+      article.data.image && (
+        <figure class="eyecatch">
+          <img src={article.data.image} alt={title} width="1200" height="630" />
+        </figure>
+      )
+    }
 
     {
       summary.length > 0 && (

@@ -16,6 +16,10 @@ const articles = defineCollection({
     // Author name shown in the Article JSON-LD. Defaults to the site
     // editorial name in ArticleLayout when omitted.
     author: z.string().optional(),
+    // Eyecatch image (site-relative path under public/, generated abstract
+    // art with the article title). Shown at the top of the article and
+    // used as the article's og:image.
+    image: z.string().optional(),
     // Conclusion / key numbers shown in a box at the very top of the
     // article (AI-friendly form: conclusion and figures first).
     // One string per line.

@@ -1,5 +1,6 @@
 ---
 title: "祖父母から孫へ贈るちいかわギフト｜年齢別に選ぶときの注意点"
+image: "/images/gift-from-grandparents.png"
 description: "祖父母世代が孫へちいかわグッズを贈るときに、年齢に合ったカテゴリの選び方と、対象年齢の確認方法を整理しました。"
 pillar: "定価データ帳"
 pubDate: 2026-12-03

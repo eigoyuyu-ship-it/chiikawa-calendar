@@ -7,12 +7,16 @@ interface Props {
   // Structured data objects (JSON-LD). Each entry is rendered as its own
   // <script type="application/ld+json"> tag in <head>.
   jsonLd?: Record<string, unknown>[];
+  // Social card image path (site-relative). Defaults to the site OGP image.
+  image?: string;
+  ogType?: string;
 }
 
-const { title, description, jsonLd = [] } = Astro.props;
+const { title, description, jsonLd = [], image = '/ogp.png', ogType = 'website' } = Astro.props;
 const siteName = 'ちいかわ発売日カレンダー';
 const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
 ---
 
 <!doctype html>
@@ -24,6 +28,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    {description && <meta name="twitter:description" content={description} />}
+    <meta name="twitter:image" content={ogImage} />
     <!-- GA4: 測定IDはデプロイ後にここへ設定する（通信系サイトのIDは流用しない） -->
     {
       jsonLd.map((data) => (
@@ -34,8 +50,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <header class="site-header">
       <div class="inner">
-        <a class="site-name" href="/">{siteName}</a>
-        <span class="site-tagline">ちいかわの新作・再販・発売日を、公式発表だけで追う非公式カレンダー</span>
+        <a class="brand" href="/">
+          <img class="site-logo" src="/favicon.svg" alt="" width="46" height="46" />
+          <span class="brand-text">
+            <span class="site-name">{siteName}</span>
+            <span class="site-tagline">ちいかわの新作・再販・発売日を、公式発表だけで追う非公式カレンダー</span>
+          </span>
+        </a>
         <nav class="site-nav">
           <a href="/articles/">記事一覧</a>
           <a href="/about/">運営者情報</a>

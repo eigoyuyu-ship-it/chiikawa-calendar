@@ -40,6 +40,7 @@ const jsonLd = [
       <ul class="card-list">
         {articles.map((a) => (
           <li class="card">
+            {a.data.image && <img class="card-thumb" src={a.data.image} alt="" loading="lazy" />}
             <span class="pillar-badge">{a.data.pillar}</span>
             <a href={`/articles/${a.id}/`}>{a.data.title}</a>
             <p>{a.data.description}</p>
