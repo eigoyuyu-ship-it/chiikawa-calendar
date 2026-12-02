@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  // Structured data objects (JSON-LD). Each entry is rendered as its own
+  // <script type="application/ld+json"> tag in <head>.
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, jsonLd = [] } = Astro.props;
+const siteName = 'ちいかわ発売日カレンダー';
+const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- GA4: 測定IDはデプロイ後にここへ設定する（通信系サイトのIDは流用しない） -->
+    {
+      jsonLd.map((data) => (
+        <script type="application/ld+json" set:html={JSON.stringify(data)} />
+      ))
+    }
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <a class="site-name" href="/">{siteName}</a>
+        <span class="site-tagline">ちいかわの新作・再販・発売日を、公式発表だけで追う非公式カレンダー</span>
+        <nav class="site-nav">
+          <a href="/articles/">記事一覧</a>
+          <a href="/about/">運営者情報</a>
+        </nav>
+      </div>
+    </header>
+    <main class="site-main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="inner">
+        <p>
+          価格・日付・条件は各記事の「確認日」時点の公式情報に基づきます。購入・予約の前に、必ず公式ページで最新の内容を確認してください。
+        </p>
+        <p>
+          本サイトは非公式ファンサイトであり、権利者とは関係ありません。記事には広告（アフィリエイトリンク）が含まれる場合があります。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

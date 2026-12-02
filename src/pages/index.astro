@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'ちいかわ発売日カレンダー',
+    url: new URL('/', Astro.site).href,
+    inLanguage: 'ja',
+    description: 'ちいかわの新作・再販・発売日を、公式発表だけで追う非公式カレンダー',
+  },
+];
+---
+
+<BaseLayout title="ちいかわ発売日カレンダー" description="ちいかわの新作・再販・発売日を、公式発表だけで追う非公式カレンダー" jsonLd={jsonLd}>
+  <h1>ちいかわの発売日・再販を、公式発表だけでまとめる</h1>
+  <p>このサイトは、ちいかわの新作グッズ・再販・一番くじ・映画の情報を、公式発表に基づいて日付順に整理する非公式ファンサイトです。噂やリークは扱わず、各記事に出典と最終確認日を明記します。</p>
+  <p>価格は公式発表の定価を基準に記録し、転売価格を勧めることはしません。定価で買うための正規の販売ルートを案内することが、このサイトの役割です。</p>
+  <p>本サイトは非公式ファンサイトであり、権利者とは関係ありません。</p>
+
+  <h2>4つの柱</h2>
+  <ul>
+    <li><strong>発売日カレンダー</strong>：新作グッズ・書籍・コラボの日付を一覧化し、買い逃しを防ぐ柱</li>
+    <li><strong>再販・在庫情報</strong>：公式発表済みの再販情報を整理し、定価で買える機会を記録する柱</li>
+    <li><strong>映画・書籍</strong>：映画ちいかわと原作コミックスの情報を受ける柱</li>
+    <li><strong>定価データ帳</strong>：ぬいぐるみ等のシリーズ・サイズ・定価を表で残す柱</li>
+  </ul>
+
+  <h2>新しい記事</h2>
+  {
+    articles.length === 0 ? (
+      <p>記事は準備中です。</p>
+    ) : (
+      <ul class="card-list">
+        {articles.map((a) => (
+          <li class="card">
+            <span class="pillar-badge">{a.data.pillar}</span>
+            <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+            <p>{a.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>
