@@ -26,6 +26,13 @@ body {
 
 a { color: var(--accent); }
 
+/* Keyboard / tap focus must be visible everywhere. */
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .site-header {
   background: linear-gradient(118deg, var(--accent) 0%, var(--accent-2) 130%);
   color: #fff;
@@ -52,6 +59,8 @@ a { color: var(--accent); }
   gap: 12px;
   text-decoration: none;
   min-width: 0;
+  flex: 1 1 auto;
+  min-height: 48px;
 }
 .site-logo {
   width: 46px;
@@ -71,18 +80,32 @@ a { color: var(--accent); }
   text-decoration: none;
   line-height: 1.3;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  /* Never wrap the site name mid-word on narrow screens. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .site-tagline { color: rgba(255, 255, 255, 0.88); font-size: 0.82rem; line-height: 1.5; }
-.site-nav { margin-left: auto; display: flex; gap: 10px; font-size: 0.92rem; flex-wrap: wrap; }
+.site-nav { margin-left: auto; display: flex; gap: 10px; font-size: 0.95rem; flex-wrap: wrap; flex: none; }
 .site-nav a {
+  /* Button-like nav: solid fill, thick border, shadow and a >=44px tap
+     target, so it is obvious at a glance that these can be tapped. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   color: #fff;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.24);
   border-radius: 999px;
-  padding: 3px 15px;
-  font-weight: 600;
+  padding: 8px 20px;
+  font-weight: 700;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transition: background 0.15s ease, transform 0.1s ease;
 }
+.site-nav a:hover { background: rgba(255, 255, 255, 0.42); }
+.site-nav a:active { background: rgba(255, 255, 255, 0.5); transform: translateY(1px); }
 
 .site-main { padding-top: 28px; padding-bottom: 48px; }
 
@@ -128,8 +151,27 @@ h3 { font-size: 1.12rem; margin: 28px 0 8px; }
 }
 
 /* Breadcrumb (matches the BreadcrumbList JSON-LD). */
-.breadcrumb { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
-.breadcrumb a { color: var(--muted); }
+.breadcrumb { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+.breadcrumb a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  padding: 6px 2px;
+}
+
+/* Inline links in body copy and source lists: colour alone is not enough —
+   bold + a thick underline makes them recognisable as links. */
+.prose a, .sources a, .summary-box a, .site-main p a, .site-main li a:not(.card-link) {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.prose a:hover, .sources a:hover, .summary-box a:hover, .site-main p a:hover {
+  background: var(--accent-soft);
+}
 
 /* Conclusion box at the top of the article: conclusion and key figures
    first, so both readers and AI assistants can pick them up immediately. */
@@ -209,28 +251,74 @@ td.check, th.check { text-align: center; width: 3.2em; }
   color: var(--muted);
 }
 
-/* Article cards on the top / list pages. */
+/* Article cards on the top / list pages. The whole card is one link:
+   border + shadow + a "read" pill make it obvious the card can be tapped. */
 .card-list { list-style: none; padding: 0; display: grid; gap: 16px; }
 .card {
   background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 18px 20px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
-.card a { font-weight: 700; font-size: 1.08rem; text-decoration: none; }
-.card p { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; }
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.13);
+}
+.card:active { transform: translateY(1px); }
+.card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.card-link:focus-visible { outline-offset: -3px; }
+.card-body { display: block; padding: 14px 20px 16px; }
+.card-title {
+  display: block;
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--accent);
+  margin-top: 6px;
+}
+.card-desc {
+  display: block;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
 
 .print-actions { margin: 32px 0 0; display: flex; gap: 12px; flex-wrap: wrap; }
 .print-actions button {
   font: inherit;
   font-size: 0.95rem;
-  padding: 10px 18px;
+  min-height: 48px;
+  padding: 10px 20px;
   border-radius: 8px;
-  border: 1px solid var(--accent);
+  border: 2px solid var(--accent);
   background: var(--accent);
   color: #fff;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
 }
+.print-actions button:active { transform: translateY(1px); }
 .print-actions button.secondary { background: var(--paper); color: var(--accent); }
 
 /* ---- Printable one-page procedure sheet (店頭へ持っていく手順シート) ---- */
@@ -264,20 +352,33 @@ td.check, th.check { text-align: center; width: 3.2em; }
   aspect-ratio: 1200 / 630;
   object-fit: cover;
   display: block;
-  border-radius: 8px;
-  margin-bottom: 10px;
+  border-radius: 0;
+  margin-bottom: 0;
 }
 
 /* ---- Mobile (<=640px): keep header, tables and sheets from breaking ---- */
 @media screen and (max-width: 640px) {
   body { font-size: 17px; }
-  .site-header .inner { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .site-nav { margin-left: 0; }
-  .site-name { font-size: 1.32rem; }
+  .site-header .inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  /* Brand row: logo + one-line site name, never wraps or overflows. */
+  .brand { gap: 10px; width: 100%; }
+  .site-logo { width: 40px; height: 40px; border-radius: 9px; }
+  .site-name { font-size: 1.18rem; letter-spacing: 0.02em; }
+  .site-tagline { font-size: 0.76rem; line-height: 1.45; }
+  /* Nav becomes a full-width row of real buttons (>=48px tall). */
+  .site-nav { margin-left: 0; width: 100%; gap: 10px; }
+  .site-nav a { flex: 1 1 0; min-height: 48px; padding: 10px 8px; font-size: 0.95rem; }
   .site-main { padding-top: 20px; }
   h1 { font-size: 1.52rem; }
   h2 { font-size: 1.2rem; }
-  .card { padding: 14px 16px; }
+  .card-body { padding: 12px 16px 14px; }
+  .card-title { font-size: 1.02rem; }
   .print-sheet .sheet-cols { grid-template-columns: 1fr; }
   .print-actions button { flex: 1 1 auto; }
 }
