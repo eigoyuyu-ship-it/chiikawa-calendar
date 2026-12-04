@@ -27,5 +27,6 @@
 
 ## 楽天リンクの保守
 
-- `src/data/history/rakuten.json` の商品リンクは、楽天ウェブサービスAPIが復旧した後に投入・更新する
-- 掲載条件：価格の取得日を明記し、定価の110%を超える出品は載せない（表示側でも同条件で除外している）
+- 取得経路はレシーバー経路に統一する（2026-12-05切り替え済み）：`python3 ~/workspace/custom-connectors/custom.rakuten-receiver/bin/rakuten_receiver.py ichiba-search '{"keyword":"...","hits":30}'`。直接コネクタ（`rakuten_api.py`）は認証交換方式の制約でペア必須APIに使えないため使用禁止
+- `src/data/history/rakuten.json` の商品リンクは、週次走査の際に上記で検索し、掲載条件を満たす出品があれば投入・更新する
+- 掲載条件：価格の取得日を明記し、定価の110%を超える出品は載せない（表示側でも同条件で除外している）。2026-12-05の初回確認では、定価が確認できる代表アイテムの出品が全件110%超（中古・転売中心）だったため items は空
