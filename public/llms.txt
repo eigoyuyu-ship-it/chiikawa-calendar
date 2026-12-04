@@ -22,6 +22,15 @@
 - [記事一覧](https://chiikawa-calendar.pages.dev/articles/): 全記事の一覧
 - [運営者情報](https://chiikawa-calendar.pages.dev/about/): 編集方針と非公式表示
 
+## 履歴データベース
+
+過去を公式発表だけで記録する台帳群。収録単位はシリーズ／エディション／開催単位で、商品単位の全件登録はしない。販売見合わせや発売日の変更も変更履歴として残す。
+
+- [ちいかわ履歴データベース](https://chiikawa-calendar.pages.dev/history/): 3つの台帳の入口と最近の変更記録
+- [年次テーマシリーズの系譜](https://chiikawa-calendar.pages.dev/history/series/): 寿司（2024）・Chiikawa Baby（2025）・クリニック（2026）の年次テーマと過去の大型シリーズの台帳
+- [一番くじ ちいかわ 全エディション](https://chiikawa-calendar.pages.dev/history/kuji/): 全エディションの発売日・1回価格・等級構成・ラストワン賞・販売チャネルの台帳
+- [コラボ履歴検索](https://chiikawa-calendar.pages.dev/history/collab/): 企業・ブランドごとのコラボ回数・時期・弾数を引く台帳
+
 ## 記事
 
 - [ちいかわ新作グッズ発売日カレンダー｜公式発表を日付順に整理](https://chiikawa-calendar.pages.dev/articles/release-calendar-2026-12/): ちいかわの新作グッズ発売日を、公式発表に基づいて日付順に整理するカレンダーの作り方と、2026年12月時点で確認すべき公式情報源をまとめました。

@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import collabData from '../../data/history/collabs.json';
+
+const checkedDate = collabData.checkedDate;
+const collabs = collabData.collabs;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'ちいかわ コラボ履歴検索',
+    url: new URL('/history/collab/', Astro.site).href,
+    inLanguage: 'ja',
+    description:
+      'ちいかわと企業・ブランドのコラボ履歴を、相手先ごとに回数・時期・弾数で引ける非公式の台帳',
+  },
+];
+---
+
+<BaseLayout
+  title="コラボ履歴検索"
+  description="ちいかわと企業・ブランドのコラボ履歴を、相手先ごとに回数・時期・内容で引ける非公式の台帳です。GU、サンリオ、阪急電車、Jリーグなど、過去のコラボを公式発表に基づいて記録しています。"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumb"><a href="/">トップ</a> › <a href="/history/">履歴データベース</a> › コラボ履歴</nav>
+  <h1>コラボ履歴検索</h1>
+  <p>
+    ちいかわのコラボは実施企業ごとに発表されるため、過去分が散らばって検索しにくい状態です。この台帳では、相手先（企業・ブランド）ごとに、コラボの回数・時期・内容を公式発表に基づいてまとめています。下の入力欄で相手先の名前を絞り込めます。
+  </p>
+  <p>最終確認日：{checkedDate}。確認できない時期は「時期未確認」「未確認」と明記しています。</p>
+
+  <p class="collab-filter">
+    <label for="collab-q">相手先で絞り込む</label>
+    <input id="collab-q" type="search" placeholder="例：GU、サンリオ、阪急" autocomplete="off" />
+  </p>
+  <p id="collab-count" class="sources-note">全{collabs.length}件</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>相手先</th><th>分野</th><th>回数・弾数</th><th>時期</th></tr>
+      </thead>
+      <tbody>
+        {
+          collabs.map((c) => (
+            <tr data-partner-row={c.partner}>
+              <td><a href={`#${encodeURIComponent(c.partner)}`}>{c.partner}</a></td>
+              <td>{c.category}</td>
+              <td>{c.countLabel}</td>
+              <td>{c.entries.map((en) => en.period).join('／')}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  {
+    collabs.map((c) => (
+      <section id={c.partner} data-partner-section={c.partner}>
+        <h2>{c.partner}</h2>
+        <p>
+          分野：{c.category}／回数・弾数：{c.countLabel}
+        </p>
+        <ul>
+          {c.entries.map((en) => (
+            <li>
+              <strong>{en.period}</strong>：{en.note}
+            </li>
+          ))}
+        </ul>
+        <p class="sources-note">
+          出典：
+          {c.sources.map((src, i) => (
+            <>
+              {i > 0 && '、'}
+              {src.url ? <a href={src.url}>{src.label}</a> : src.label}
+            </>
+          ))}
+          （{checkedDate}確認）
+        </p>
+      </section>
+    ))
+  }
+
+  <script is:inline>
+    (function () {
+      var q = document.getElementById('collab-q');
+      var count = document.getElementById('collab-count');
+      if (!q || !count) return;
+      var total = document.querySelectorAll('[data-partner-section]').length;
+      q.addEventListener('input', function () {
+        var needle = q.value.trim();
+        var shown = 0;
+        document.querySelectorAll('[data-partner-section]').forEach(function (el) {
+          var hit = !needle || el.getAttribute('data-partner-section').indexOf(needle) !== -1;
+          el.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        document.querySelectorAll('[data-partner-row]').forEach(function (el) {
+          var hit = !needle || el.getAttribute('data-partner-row').indexOf(needle) !== -1;
+          el.style.display = hit ? '' : 'none';
+        });
+        count.textContent = needle ? shown + '件（全' + total + '件中）' : '全' + total + '件';
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .collab-filter { margin: 20px 0 8px; }
+  .collab-filter label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .collab-filter input {
+    font: inherit;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .collab-filter input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>

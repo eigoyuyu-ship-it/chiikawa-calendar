@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import seriesData from '../../data/history/series.json';
+import kujiData from '../../data/history/kuji.json';
+import collabData from '../../data/history/collabs.json';
+
+const checkedDate = seriesData.checkedDate;
+const annualCount = seriesData.series.filter((s) => s.kind === '年次テーマ').length;
+const kujiCount = kujiData.editions.length;
+const collabCount = collabData.collabs.length;
+
+// Recent changes across all three ledgers, newest first.
+type Change = { db: string; name: string; date: string; text: string };
+const changes: Change[] = [
+  ...seriesData.series.flatMap((s) =>
+    s.changes.map((c) => ({ db: 'シリーズ系譜', name: s.name, date: c.date, text: c.text })),
+  ),
+  ...kujiData.editions.flatMap((e) =>
+    e.changes.map((c) => ({ db: '一番くじ', name: e.title, date: c.date, text: c.text })),
+  ),
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'ちいかわ履歴データベース',
+    url: new URL('/history/', Astro.site).href,
+    inLanguage: 'ja',
+    description:
+      'ちいかわの年次テーマシリーズ、一番くじ全エディション、コラボ履歴を公式発表だけで記録する非公式の履歴データベース',
+  },
+];
+---
+
+<BaseLayout
+  title="ちいかわ履歴データベース"
+  description="ちいかわの年次テーマシリーズの系譜、一番くじ全エディション、企業コラボの履歴を、公式発表に基づいて検索できる非公式データベースです。"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumb"><a href="/">トップ</a> › 履歴データベース</nav>
+  <h1>ちいかわ履歴データベース</h1>
+  <p>
+    このデータベースは、ちいかわの「過去」を公式発表だけで記録する場所です。今月の発売日まとめではなく、年をまたいで検索できる履歴として、シリーズの系譜・一番くじの全エディション・コラボの履歴を台帳化しています。販売見合わせや発売日の変更も、消さずに変更履歴として残します。
+  </p>
+  <p>最終確認日：{checkedDate}。本サイトは非公式ファンサイトであり、権利者とは関係ありません。</p>
+
+  <h2>3つの台帳</h2>
+  <ul class="card-list">
+    <li class="card">
+      <a class="card-link" href="/history/series/">
+        <span class="card-body">
+          <span class="pillar-badge">シリーズ系譜</span>
+          <span class="card-title">年次テーマシリーズの系譜</span>
+          <span class="card-desc">
+            寿司（2024）・Chiikawa Baby（2025）・クリニック（2026）の年次テーマ{annualCount}件と、まじかる・水族館などの過去の大型シリーズを、弾構成・発売日・価格帯で並べた台帳です。
+          </span>
+          <span class="card-more">台帳を見る ›</span>
+        </span>
+      </a>
+    </li>
+    <li class="card">
+      <a class="card-link" href="/history/kuji/">
+        <span class="card-body">
+          <span class="pillar-badge">一番くじ</span>
+          <span class="card-title">一番くじ ちいかわ 全エディション</span>
+          <span class="card-desc">
+            全{kujiCount}エディションの発売日・1回価格・等級構成・ラストワン賞・販売チャネルを時系列で引ける台帳です。1回価格の推移（650円→750円→795円）もここで確認できます。
+          </span>
+          <span class="card-more">台帳を見る ›</span>
+        </span>
+      </a>
+    </li>
+    <li class="card">
+      <a class="card-link" href="/history/collab/">
+        <span class="card-body">
+          <span class="pillar-badge">コラボ履歴</span>
+          <span class="card-title">コラボ履歴検索</span>
+          <span class="card-desc">
+            企業・ブランド{collabCount}件とのコラボを、相手先ごとに回数・時期・弾数で引ける台帳です。「あの企業とのコラボは過去に何回あったか」に答えます。
+          </span>
+          <span class="card-more">台帳を見る ›</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <h2>最近の変更記録</h2>
+  {
+    changes.length === 0 ? (
+      <p>変更記録はまだありません。</p>
+    ) : (
+      <ul>
+        {changes.map((c) => (
+          <li>
+            <strong>
+              [{c.db}] {c.name}（{c.date}）
+            </strong>
+            ：{c.text}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <h2>収録の方針</h2>
+  <ul>
+    <li>出典は公式発表（ちいかわインフォ、グレイ・パーカー・サービス、一番くじ倶楽部、コラボ先公式）のみです。確認できない項目は「未確認」と明記します。</li>
+    <li>収録単位はシリーズ／エディション／開催単位です。商品（SKU）単位の全件登録はしません。</li>
+    <li>再販の記録は年次テーマシリーズ分のみを対象にします。</li>
+    <li>発売日や販売条件の変更は、旧情報を消さずに変更履歴として残します。</li>
+  </ul>
+</BaseLayout>

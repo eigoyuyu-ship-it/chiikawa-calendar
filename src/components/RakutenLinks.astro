@@ -1,0 +1,44 @@
+---
+import rakutenData from '../data/history/rakuten.json';
+
+interface Props {
+  targetType: 'series' | 'kuji';
+  targetId: string;
+}
+
+const { targetType, targetId } = Astro.props;
+type RakutenItem = {
+  targetType: string;
+  targetId: string;
+  itemName: string;
+  shopName: string;
+  priceYen: number;
+  listPriceYen: number;
+  url: string;
+  fetchedDate: string;
+};
+const items = ((rakutenData.items ?? []) as RakutenItem[]).filter(
+  (i) => i.targetType === targetType && i.targetId === targetId && i.priceYen <= i.listPriceYen * 1.1,
+);
+---
+
+{
+  items.length > 0 && (
+    <section class="rakuten-links">
+      <h3>楽天市場で定価に近い出品を探す</h3>
+      <p class="rakuten-note">
+        価格は取得時点のものです。定価の110%を超える出品にはリンクしていません。購入前に販売ページで最新の価格を確認してください。（広告・アフィリエイトリンクを含みます）
+      </p>
+      <ul>
+        {items.map((i) => (
+          <li>
+            <a href={i.url} rel="sponsored nofollow noopener" target="_blank">
+              {i.itemName}
+            </a>
+            ：{i.priceYen.toLocaleString('ja-JP')}円（定価{i.listPriceYen.toLocaleString('ja-JP')}円／{i.shopName}／{i.fetchedDate}取得）
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

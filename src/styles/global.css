@@ -304,6 +304,18 @@ td.check, th.check { text-align: center; width: 3.2em; }
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
 }
 
+/* Rakuten affiliate link block on history DB pages (rendered only when
+   verified items exist in src/data/history/rakuten.json). */
+.rakuten-links {
+  border: 1px solid var(--line);
+  background: #fffdf5;
+  border-radius: 8px;
+  padding: 6px 18px 10px;
+  margin: 18px 0 24px;
+}
+.rakuten-links h3 { margin: 12px 0 6px; }
+.rakuten-note { font-size: 0.85rem; color: var(--muted); margin: 0 0 8px; }
+
 .print-actions { margin: 32px 0 0; display: flex; gap: 12px; flex-wrap: wrap; }
 .print-actions button {
   font: inherit;

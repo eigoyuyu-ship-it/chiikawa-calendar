@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RakutenLinks from '../../components/RakutenLinks.astro';
+import seriesData from '../../data/history/series.json';
+
+const checkedDate = seriesData.checkedDate;
+const series = seriesData.series;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'ちいかわ 年次テーマシリーズの系譜',
+    url: new URL('/history/series/', Astro.site).href,
+    inLanguage: 'ja',
+    description:
+      'ちいかわの年次テーマシリーズ（寿司・Chiikawa Baby・クリニック）と過去の大型シリーズを、公式発表に基づいて弾構成・発売日・価格帯で記録した非公式台帳',
+  },
+];
+---
+
+<BaseLayout
+  title="年次テーマシリーズの系譜"
+  description="ちいかわの年次テーマシリーズ（2024年は寿司、2025年はChiikawa Baby、2026年はクリニック）と、まじかるちいかわ・ちいかわ水族館など過去の大型シリーズを、公式発表に基づいて記録した非公式の台帳です。"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumb"><a href="/">トップ</a> › <a href="/history/">履歴データベース</a> › シリーズ系譜</nav>
+  <h1>年次テーマシリーズの系譜</h1>
+  <p>
+    ちいかわのグッズシリーズには、毎年恒例の年次テーマがあります。2024年の「むちゃうま!!ちいかわ寿司」、2025年の「Chiikawa
+    Baby」、2026年の「ちいかわクリニック」を起点に、過去の大型シリーズまでを公式発表に基づいて並べた台帳です。「去年のシリーズはいつ・何弾まで出たか」を引くための場所として作っています。
+  </p>
+  <p>最終確認日：{checkedDate}。確認できない項目は「未確認」と明記しています。</p>
+
+  <h2>系譜の一覧</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>年</th><th>シリーズ</th><th>区分</th><th>開始</th><th>弾構成</th></tr>
+      </thead>
+      <tbody>
+        {
+          series.map((s) => (
+            <tr>
+              <td>{s.year ?? '未確認'}</td>
+              <td><a href={`#${s.id}`}>{s.name}</a></td>
+              <td>{s.kind}</td>
+              <td>{s.waves[0]?.date ?? '未確認'}</td>
+              <td>{s.waves.map((w) => w.label).join('／')}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  {
+    series.map((s) => (
+      <section id={s.id}>
+        <h2>
+          {s.name}
+          {s.year ? `（${s.year}年）` : ''}
+        </h2>
+        <p>{s.theme}</p>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr>
+                <th>弾・開催</th>
+                <td>
+                  {s.waves.map((w) => (
+                    <div>
+                      <strong>{w.label}</strong>：{w.date ?? '未確認'}（{w.note}）
+                    </div>
+                  ))}
+                </td>
+              </tr>
+              <tr><th>代表アイテムと価格</th><td>{s.itemSummary}</td></tr>
+              <tr><th>価格帯</th><td>{s.priceRange}</td></tr>
+              <tr><th>販売チャネル</th><td>{s.channels.join('、')}</td></tr>
+              <tr><th>再販の記録</th><td>{s.resaleNotes}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        {s.changes.length > 0 && (
+          <>
+            <h3>変更履歴</h3>
+            <ul>
+              {s.changes.map((c) => (
+                <li>
+                  <strong>{c.date}</strong>：{c.text}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <RakutenLinks targetType="series" targetId={s.id} />
+        <p class="sources-note">
+          出典：
+          {s.sources.map((src, i) => (
+            <>
+              {i > 0 && '、'}
+              {src.url ? <a href={src.url}>{src.label}</a> : src.label}
+            </>
+          ))}
+          （{checkedDate}確認）
+        </p>
+      </section>
+    ))
+  }
+</BaseLayout>

@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RakutenLinks from '../../components/RakutenLinks.astro';
+import kujiData from '../../data/history/kuji.json';
+
+const checkedDate = kujiData.checkedDate;
+const editions = [...kujiData.editions].sort((a, b) => a.releaseSort.localeCompare(b.releaseSort));
+const priced = editions.filter((e) => e.priceYen !== null);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '一番くじ ちいかわ 全エディション',
+    url: new URL('/history/kuji/', Astro.site).href,
+    inLanguage: 'ja',
+    description:
+      '一番くじ ちいかわの全エディションを、発売日・1回価格・等級構成・ラストワン賞・販売チャネルで記録した非公式台帳',
+  },
+];
+---
+
+<BaseLayout
+  title="一番くじ ちいかわ 全エディション"
+  description="BANDAI SPIRITSの「一番くじ ちいかわ」全エディション（2022年の第1弾から2027年4月予定の「みんなで遊園地」まで）を、発売日・1回価格・等級構成・ラストワン賞・販売チャネルで記録した非公式の台帳です。"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumb"><a href="/">トップ</a> › <a href="/history/">履歴データベース</a> › 一番くじ</nav>
+  <h1>一番くじ ちいかわ 全エディション</h1>
+  <p>
+    「一番くじ ちいかわ」（BANDAI SPIRITS）の全エディションを時系列で記録した台帳です。公式サイト（一番くじ倶楽部）には横断した一覧がないため、エディションごとの発売日・1回価格・等級構成・ラストワン賞・販売チャネルをここに集約しています。
+  </p>
+  <p>最終確認日：{checkedDate}。</p>
+
+  <h2>1回価格の推移</h2>
+  <p>
+    1回価格は、2022年の2エディションが650円、2025年の2エディションが750円、2027年4月予定の次回作が795円と、少しずつ上がっています。
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>発売</th><th>エディション</th><th>1回価格（税込）</th><th>状態</th></tr>
+      </thead>
+      <tbody>
+        {
+          priced.map((e) => (
+            <tr>
+              <td>{e.releaseDate}</td>
+              <td><a href={`#${e.id}`}>{e.title}</a></td>
+              <td>{e.priceYen?.toLocaleString('ja-JP')}円</td>
+              <td>{e.status}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  {
+    editions.map((e) => (
+      <section id={e.id}>
+        <h2>{e.title}</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><th>発売日</th><td>{e.releaseDate}</td></tr>
+              <tr><th>1回価格</th><td>{e.priceYen ? `${e.priceYen.toLocaleString('ja-JP')}円（税込）` : '未確認'}</td></tr>
+              <tr><th>等級構成</th><td>{e.grades}</td></tr>
+              <tr><th>ラストワン賞</th><td>{e.lastOne}</td></tr>
+              <tr><th>販売チャネル</th><td>{e.channels.join('、')}</td></tr>
+              <tr><th>オンライン販売</th><td>{e.online}</td></tr>
+              <tr><th>状態</th><td>{e.status}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        {e.changes.length > 0 && (
+          <>
+            <h3>変更履歴</h3>
+            <ul>
+              {e.changes.map((c) => (
+                <li>
+                  <strong>{c.date}</strong>：{c.text}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <RakutenLinks targetType="kuji" targetId={e.id} />
+        <p class="sources-note">
+          出典：
+          {e.sources.map((src, i) => (
+            <>
+              {i > 0 && '、'}
+              {src.url ? <a href={src.url}>{src.label}</a> : src.label}
+            </>
+          ))}
+          （{checkedDate}確認）
+        </p>
+      </section>
+    ))
+  }
+</BaseLayout>
